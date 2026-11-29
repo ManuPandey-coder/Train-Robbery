@@ -3,6 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
+[ExecuteAlways]
 [DisallowMultipleComponent]
 public sealed class GameplayHudController : MonoBehaviour
 {
@@ -32,14 +33,15 @@ public sealed class GameplayHudController : MonoBehaviour
 
     private void Update()
     {
-        if (hudRoot == null || !hudRoot.activeSelf || Time.unscaledTime < nextRefresh) return;
+        if (!Application.isPlaying || hudRoot == null || !hudRoot.activeSelf || Time.unscaledTime < nextRefresh) return;
         nextRefresh = Time.unscaledTime + 0.15f;
         RefreshSlots();
     }
 
     public void SetGameplayVisible(bool visible)
     {
-        if (hudRoot != null) hudRoot.SetActive(visible);
+        if (hudRoot != null) hudRoot.SetActive(Application.isPlaying && visible);
+        if (!Application.isPlaying) return;
         if (!visible)
         {
             if (player != null) player.SetVirtualMovement(Vector2.zero);
@@ -61,6 +63,7 @@ public sealed class GameplayHudController : MonoBehaviour
         if (existing != null)
         {
             hudRoot = existing.gameObject;
+            BindExistingHud();
             return;
         }
 
@@ -126,6 +129,58 @@ public sealed class GameplayHudController : MonoBehaviour
         MakeCircular(fireButton);
         CreateHudButton("MenuButton", "MENU", new Vector2(1f, 1f), new Vector2(1f, 1f),
             new Vector2(1f, 1f), new Vector2(88f, 40f), new Vector2(-22f, -18f), OpenMenu, 14);
+
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+#endif
+    }
+
+    private void BindExistingHud()
+    {
+        Transform inventory = hudRoot.transform.Find("InventoryPanel");
+        if (inventory != null)
+        {
+            for (int i = 0; i < slotButtons.Length; i++)
+            {
+                int slotIndex = i;
+                Transform slot = inventory.Find("Slot" + (i + 1));
+                if (slot == null) continue;
+                slotImages[i] = slot.GetComponent<Image>();
+                slotButtons[i] = slot.GetComponent<Button>();
+                slotLabels[i] = slot.Find("SlotLabel") != null
+                    ? slot.Find("SlotLabel").GetComponent<TMP_Text>() : null;
+                if (slotButtons[i] != null)
+                {
+                    slotButtons[i].onClick.RemoveAllListeners();
+                    slotButtons[i].onClick.AddListener(() => SelectSlot(slotIndex));
+                }
+            }
+        }
+
+        Transform joystickRoot = hudRoot.transform.Find("MovementJoystick");
+        if (joystickRoot != null)
+        {
+            Transform knob = joystickRoot.Find("StickKnob");
+            MobileJoystick joystick = joystickRoot.GetComponent<MobileJoystick>();
+            if (joystick == null) joystick = joystickRoot.gameObject.AddComponent<MobileJoystick>();
+            if (knob != null) joystick.Initialize(knob as RectTransform, player);
+        }
+
+        BindButton("UseButton", () => { if (weapons != null) weapons.TryPickupFromHud(); });
+        BindButton("JumpButton", () => { if (player != null) player.QueueVirtualJump(); });
+        BindButton("FireButton", () => { if (weapons != null) weapons.QueueVirtualFire(); });
+        BindButton("MenuButton", OpenMenu);
+        RefreshSlots();
+    }
+
+    private void BindButton(string objectName, UnityEngine.Events.UnityAction action)
+    {
+        Transform target = hudRoot.transform.Find(objectName);
+        Button button = target != null ? target.GetComponent<Button>() : null;
+        if (button == null) return;
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(action);
     }
 
     private void SelectSlot(int index)
