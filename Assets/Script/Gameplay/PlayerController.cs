@@ -172,6 +172,7 @@ public sealed class PlayerController : MonoBehaviour
     public Transform Pelvis => pelvis;
     public Transform Chest => chest;
     public Transform Head => head != null ? head : chest;
+    public float StandingHeadHeight { get; private set; } = .65f;
     public Transform LeftUpperArm => leftArm;
     public Transform LeftShoulder => leftShoulder;
     public Transform RightUpperArm => rightArm;
@@ -370,6 +371,7 @@ public sealed class PlayerController : MonoBehaviour
         IgnoreInternalCollisions();
         CacheMovementAnimator();
         CacheVisualRestPose();
+        if(Head!=null)StandingHeadHeight=Mathf.Max(.4f,Head.position.y-pelvisBody.position.y);
         if (head != null) headRestLocalRotation = head.localRotation;
         if (visualRoot != null)
         {
@@ -907,8 +909,7 @@ public sealed class PlayerController : MonoBehaviour
     {
         if (movementAnimator == null || !movementAnimator.enabled || movementAnimator.runtimeAnimatorController == null) return;
 
-        Vector3 platformVelocity = hasSupportSurface && supportHit.rigidbody != null
-            ? supportHit.rigidbody.GetPointVelocity(pelvisBody.position) : Vector3.zero;
+        Vector3 platformVelocity = GetSupportVelocityAtPoint(pelvisBody.position);
         float speed = Vector3.ProjectOnPlane(pelvisBody.linearVelocity - platformVelocity,
             hasSupportSurface ? supportHit.normal : Vector3.up).magnitude;
 
@@ -934,6 +935,12 @@ public sealed class PlayerController : MonoBehaviour
     private void UpdateHeadLook()
     {
         if (head == null) return;
+        if(MenuManager.BlocksGameplay)
+        {
+            head.localRotation=headRestLocalRotation;
+            headSmoothingReady=false;
+            return;
+        }
         Quaternion target = GetCameraLookTarget();
         if (!headSmoothingReady) { smoothedHeadWorld = target; headSmoothingReady = true; }
         smoothedHeadWorld = Quaternion.Slerp(smoothedHeadWorld, target,
@@ -1048,8 +1055,7 @@ public sealed class PlayerController : MonoBehaviour
         Vector3 normal = supportHit.normal.normalized;
         float currentHeight = Vector3.Dot(pelvisBody.position - supportHit.point, normal);
         float targetHeight = standingPelvisHeight - gait.standingHeightReduction + bodyBobOffset;
-        Vector3 surfaceVelocity = supportHit.rigidbody != null
-            ? supportHit.rigidbody.GetPointVelocity(pelvisBody.position) : Vector3.zero;
+        Vector3 surfaceVelocity = GetSupportVelocityAtPoint(pelvisBody.position);
         float normalVelocity = Vector3.Dot(pelvisBody.linearVelocity - surfaceVelocity, normal);
 
         // Supports the full ragdoll mass, then acts as a damped leg spring that also tracks the bob velocity.
@@ -1061,12 +1067,18 @@ public sealed class PlayerController : MonoBehaviour
 
     private void UpdateFacingFromMovement(Vector3 move)
     {
+        Camera camera = Camera.main;
+        PlayerCamera look = camera != null ? camera.GetComponent<PlayerCamera>() : null;
+        bool firstPerson = look != null && look.isActiveAndEnabled && look.IsFirstPerson;
         bool aiming = weaponController != null && weaponController.IsAiming;
-        Vector3 flatAim = aiming ? Vector3.ProjectOnPlane(weaponController.AimForward, Vector3.up) : Vector3.zero;
+        Vector3 flatAim = firstPerson ? Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up)
+            : aiming ? Vector3.ProjectOnPlane(weaponController.AimForward, Vector3.up) : Vector3.zero;
+        aiming |= firstPerson;
         if ((aiming && flatAim.sqrMagnitude > 0.001f) || (!aiming && move.sqrMagnitude >= 0.02f))
         {
             Quaternion previous = movementFacingWorld;
-            if (aiming)
+            if (firstPerson) desiredFacing = flatAim.normalized;
+            else if (aiming)
             {
                 float maxTurn = movement.aimTurnSpeed * Time.fixedDeltaTime;
                 float turn = Mathf.Clamp(Vector3.SignedAngle(GetCurrentBodyFacing(), flatAim.normalized, Vector3.up), -maxTurn, maxTurn);
@@ -1126,7 +1138,7 @@ public sealed class PlayerController : MonoBehaviour
             supportHit = hit;
             hasSupportSurface = true;
             float height = Vector3.Dot(pelvisBody.position - hit.point, hit.normal);
-            float normalSpeed = Vector3.Dot(pelvisBody.linearVelocity, hit.normal);
+            float normalSpeed = Vector3.Dot(pelvisBody.linearVelocity - SurfaceVelocity(hit,pelvisBody.position), hit.normal);
             float groundedHeight = standingPelvisHeight - gait.standingHeightReduction + bodyBobOffset;
             IsGrounded = height <= groundedHeight + 0.16f && normalSpeed <= 1.5f;
         }
@@ -1140,9 +1152,14 @@ public sealed class PlayerController : MonoBehaviour
     private Vector3 GetSupportVelocityAtPoint(Vector3 worldPoint)
     {
         if (!hasSupportSurface || supportHit.collider == null) return Vector3.zero;
-        ClimbableSurface moving = supportHit.collider.GetComponentInParent<ClimbableSurface>();
+        return SurfaceVelocity(supportHit,worldPoint);
+    }
+    private static Vector3 SurfaceVelocity(RaycastHit hit,Vector3 worldPoint)
+    {
+        if(hit.collider==null)return Vector3.zero;
+        ClimbableSurface moving = hit.collider.GetComponentInParent<ClimbableSurface>();
         if (moving != null) return moving.GetVelocityAtPoint(worldPoint);
-        return supportHit.rigidbody != null ? supportHit.rigidbody.GetPointVelocity(worldPoint) : Vector3.zero;
+        return hit.rigidbody != null ? hit.rigidbody.GetPointVelocity(worldPoint) : Vector3.zero;
     }
 
     private void PreventFeetFromEnteringSupport()
@@ -1168,7 +1185,7 @@ public sealed class PlayerController : MonoBehaviour
         Vector3 normal = ground.normal.normalized;
         float required = FootClearance(f, normal);
         float current = Vector3.Dot(f.body.position - ground.point, normal);
-        Vector3 surfaceVelocity = ground.rigidbody != null ? ground.rigidbody.GetPointVelocity(f.body.position) : Vector3.zero;
+        Vector3 surfaceVelocity = SurfaceVelocity(ground,f.body.position);
         float normalSpeed = Vector3.Dot(f.body.linearVelocity - surfaceVelocity, normal);
         float predicted = current + normalSpeed * Time.fixedDeltaTime;
 
@@ -1214,8 +1231,7 @@ public sealed class PlayerController : MonoBehaviour
         get
         {
             if (pelvisBody == null) return 0f;
-            Vector3 surfaceVelocity = hasSupportSurface && supportHit.rigidbody != null
-                ? supportHit.rigidbody.GetPointVelocity(pelvisBody.position) : Vector3.zero;
+            Vector3 surfaceVelocity = GetSupportVelocityAtPoint(pelvisBody.position);
             return Vector3.ProjectOnPlane(pelvisBody.linearVelocity - surfaceVelocity,
                 hasSupportSurface ? supportHit.normal : Vector3.up).magnitude;
         }
@@ -1444,7 +1460,7 @@ public sealed class PlayerController : MonoBehaviour
         f.target = target;
         f.targetValid = true;
 
-        Vector3 surfaceVelocity = supportHit.rigidbody != null ? supportHit.rigidbody.GetPointVelocity(target) : Vector3.zero;
+        Vector3 surfaceVelocity = GetSupportVelocityAtPoint(target);
         Vector3 targetVelocity = swinging && hadTarget ? (target - previousTarget) / Time.fixedDeltaTime : surfaceVelocity;
         float response = Mathf.Clamp(currentGaitFrequency / 2f * Mathf.Sqrt(gait.footTargetSharpness / 12f), 1f, 2f);
         targetVelocity = Vector3.ClampMagnitude(targetVelocity, Mathf.Max(4f, GaitTravelSpeed * 3f));
@@ -1527,7 +1543,7 @@ public sealed class PlayerController : MonoBehaviour
         float clearance = FootClearance(f, normal);
         float height = Vector3.Dot(target - supportHit.point, normal);
         if (height < clearance) target += normal * (clearance - height);
-        Vector3 surfaceVelocity = supportHit.rigidbody != null ? supportHit.rigidbody.GetPointVelocity(target) : Vector3.zero;
+        Vector3 surfaceVelocity = GetSupportVelocityAtPoint(target);
         Vector3 velocity = f.wasSwinging && f.targetValid ? (target - f.target) / Time.fixedDeltaTime : surfaceVelocity;
         Vector3 force = (target - f.body.position) * gait.footPositionStrength +
                         (Vector3.ClampMagnitude(velocity, 4f) - f.body.linearVelocity) * gait.footVelocityDamping;

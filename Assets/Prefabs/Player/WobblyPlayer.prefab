@@ -95,37 +95,6 @@ Transform:
   - {fileID: 7180844494424064319}
   m_Father: {fileID: 3492332147252989897}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &605177563004371005
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6497765608979922282}
-  m_Layer: 0
-  m_Name: Muzzle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6497765608979922282
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 605177563004371005}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 5.1359703e-13, y: 0.00757, z: 0.0017074115}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3407013630048985830}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &618261707995301068
 GameObject:
   m_ObjectHideFlags: 0
@@ -157,6 +126,37 @@ Transform:
   m_Children:
   - {fileID: 4726140970643144540}
   m_Father: {fileID: 8736250402401287850}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &647812553766371714
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2766927804984221419}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2766927804984221419
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647812553766371714}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 2.5151459e-12, y: 0.00481, z: 0.0020851842}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8244452876515080350}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &928371337426196889
 GameObject:
@@ -616,37 +616,6 @@ Transform:
   - {fileID: 8776840661004788521}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1879994033383412145
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4631785533153771416}
-  m_Layer: 0
-  m_Name: Muzzle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4631785533153771416
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1879994033383412145}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 8.395336e-13, y: 0.00474, z: 0.0022200022}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4108516413202431477}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2089841530164183282
 GameObject:
   m_ObjectHideFlags: 0
@@ -906,6 +875,37 @@ Transform:
   m_Children:
   - {fileID: 1834589099636292349}
   m_Father: {fileID: 8185533123587829629}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2653356646013488198
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3039822649434920496}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3039822649434920496
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2653356646013488198}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 5.1359703e-13, y: 0.00757, z: 0.0017074115}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3407013630048985830}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2953770278543406936
 GameObject:
@@ -1333,7 +1333,7 @@ Transform:
   m_LocalScale: {x: 3.4558895, y: 3.4558895, z: 3.4558897}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1231969761380333820}
+  - {fileID: 6949974457781871457}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &443396504097311733
@@ -1406,8 +1406,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   displayName: Shotgun
+  inventoryIcon: {fileID: 21300000, guid: 4b4723b914b09aa4fa500d9cc80bc395, type: 3}
   fireType: 0
-  muzzle: {fileID: 1231969761380333820}
+  muzzle: {fileID: 6949974457781871457}
   barrelAxis: {x: 0, y: 1, z: 0}
   magazineSize: 2
   startingReserve: 120
@@ -1495,7 +1496,7 @@ Transform:
   m_LocalScale: {x: 3.4558895, y: 3.4558895, z: 3.4558897}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4079365149650391050}
+  - {fileID: 2766927804984221419}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4236287808267192405
@@ -1568,8 +1569,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   displayName: Laser
+  inventoryIcon: {fileID: 21300000, guid: 03c4cf5e5bb9ebe4b834cf48c0d1f827, type: 3}
   fireType: 1
-  muzzle: {fileID: 4079365149650391050}
+  muzzle: {fileID: 2766927804984221419}
   barrelAxis: {x: 0, y: 1, z: 0}
   magazineSize: 24
   startingReserve: 120
@@ -1645,37 +1647,6 @@ Transform:
   - {fileID: 5601421708303918258}
   m_Father: {fileID: 8466640912281215284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3751350542944694181
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4875090378531077613}
-  m_Layer: 0
-  m_Name: Muzzle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4875090378531077613
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3751350542944694181}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -3.3072536e-12, y: 0.00503, z: 0.0019328874}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4670623148459376249}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3898171841356336159
 GameObject:
   m_ObjectHideFlags: 0
@@ -1708,7 +1679,7 @@ Transform:
   - {fileID: 1757786154666820595}
   m_Father: {fileID: 8215692000222877194}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &4173129918336233455
+--- !u!1 &4182459890920542923
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1716,7 +1687,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4079365149650391050}
+  - component: {fileID: 4478970539263808119}
   m_Layer: 0
   m_Name: Muzzle
   m_TagString: Untagged
@@ -1724,20 +1695,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4079365149650391050
+--- !u!4 &4478970539263808119
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4173129918336233455}
+  m_GameObject: {fileID: 4182459890920542923}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 2.5151459e-12, y: 0.00481, z: 0.0020851842}
+  m_LocalPosition: {x: 8.395336e-13, y: 0.00474, z: 0.0022200022}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8244452876515080350}
+  m_Father: {fileID: 4108516413202431477}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4408464863902543636
 GameObject:
@@ -1771,7 +1742,7 @@ Transform:
   m_LocalScale: {x: 3.4558895, y: 3.4558895, z: 3.4558897}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4875090378531077613}
+  - {fileID: 2837833782375456960}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2763922752389033417
@@ -1844,8 +1815,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   displayName: Plasma
+  inventoryIcon: {fileID: 21300000, guid: 5419f574d8b784347a986370fb39fb83, type: 3}
   fireType: 1
-  muzzle: {fileID: 4875090378531077613}
+  muzzle: {fileID: 2837833782375456960}
   barrelAxis: {x: 0, y: 1, z: 0}
   magazineSize: 24
   startingReserve: 120
@@ -1858,6 +1830,37 @@ MonoBehaviour:
   spreadDegrees: 0.25
   recoil: 0.65
   laserColor: {r: 3, g: 0.2, b: 5, a: 1}
+--- !u!1 &4561459100821457201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2837833782375456960}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2837833782375456960
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4561459100821457201}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -3.3072536e-12, y: 0.00503, z: 0.0019328874}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4670623148459376249}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4574623912357570477
 GameObject:
   m_ObjectHideFlags: 0
@@ -2136,7 +2139,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2354610790575235250
 Transform:
   m_ObjectHideFlags: 0
@@ -2150,7 +2153,7 @@ Transform:
   m_LocalScale: {x: 3.4558895, y: 3.4558895, z: 3.4558897}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5564307075050253539}
+  - {fileID: 406087094484240579}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6406231414650039142
@@ -2223,8 +2226,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   displayName: Revolver
+  inventoryIcon: {fileID: 21300000, guid: f5bf60463fcfd804ba1c8e7e00a0fc66, type: 3}
   fireType: 0
-  muzzle: {fileID: 5564307075050253539}
+  muzzle: {fileID: 406087094484240579}
   barrelAxis: {x: 0, y: 1, z: 0}
   magazineSize: 6
   startingReserve: 120
@@ -2793,7 +2797,7 @@ Transform:
   m_LocalScale: {x: 3.4558895, y: 3.4558895, z: 3.4558897}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6497765608979922282}
+  - {fileID: 3039822649434920496}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8283858003214345863
@@ -2866,8 +2870,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   displayName: Cowboy
+  inventoryIcon: {fileID: 21300000, guid: 042205e1feea7904b86ff985cd2038e1, type: 3}
   fireType: 0
-  muzzle: {fileID: 6497765608979922282}
+  muzzle: {fileID: 3039822649434920496}
   barrelAxis: {x: 0, y: 1, z: 0}
   magazineSize: 6
   startingReserve: 120
@@ -2880,37 +2885,6 @@ MonoBehaviour:
   spreadDegrees: 0.25
   recoil: 1.5
   laserColor: {r: 0, g: 3, b: 5, a: 1}
---- !u!1 &5907920743716848778
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1231969761380333820}
-  m_Layer: 0
-  m_Name: Muzzle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1231969761380333820
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5907920743716848778}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 3.880511e-11, y: 0.00682, z: 0.0017000001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3241330294435219031}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6369510079397890743
 GameObject:
   m_ObjectHideFlags: 0
@@ -3171,37 +3145,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8202875832705210297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6998231426507278614
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5564307075050253539}
-  m_Layer: 0
-  m_Name: Muzzle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5564307075050253539
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6998231426507278614}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 2.0495655e-13, y: 0.00559, z: 0.0016112676}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2354610790575235250}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7280388287570685243
 GameObject:
   m_ObjectHideFlags: 0
@@ -3248,6 +3191,8 @@ GameObject:
   - component: {fileID: 6461396543572424670}
   - component: {fileID: 3918391296227237488}
   - component: {fileID: 7704427295660390183}
+  - component: {fileID: 7507595560253506694}
+  - component: {fileID: 3539631281219687989}
   m_Layer: 0
   m_Name: WobblyPlayer
   m_TagString: Untagged
@@ -3374,7 +3319,7 @@ MonoBehaviour:
   - {fileID: 3902984375772866165}
   - {fileID: 1698373636111515572}
   selectedWeapon: 0
-  startEquipped: 1
+  startEquipped: 0
   aimSharpness: 12
   handOffset: {x: 0.2, y: -0.03, z: 0.38}
 --- !u!114 &6461396543572424670
@@ -3430,6 +3375,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50a0a175713b49a40a052b587bef123c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAppearance
+--- !u!114 &7507595560253506694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7369284689638398286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f79de20424528042a556829148933ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWallet
+  startingCash: 5000
+  saveProgress: 1
+--- !u!114 &3539631281219687989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7369284689638398286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6af3c29b949f5459488e388248302b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectCarryController
+  pickupReach: 3.5
+  maximumMass: 30
+  maximumSize: 1.6
+  holdDistance: 0.85
+  throwSpeed: 9
 --- !u!1 &7490270994981939518
 GameObject:
   m_ObjectHideFlags: 0
@@ -3526,7 +3502,7 @@ Transform:
   m_LocalScale: {x: 3.4558895, y: 3.4558895, z: 3.4558897}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 406087094484240579}
+  - {fileID: 5410653716197419233}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5675509541116691046
@@ -3599,8 +3575,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   displayName: Pulse
+  inventoryIcon: {fileID: 21300000, guid: 645cadf588d5db94cb1f71d67afe9405, type: 3}
   fireType: 1
-  muzzle: {fileID: 406087094484240579}
+  muzzle: {fileID: 5410653716197419233}
   barrelAxis: {x: 0, y: 1, z: 0}
   magazineSize: 24
   startingReserve: 120
@@ -4170,6 +4147,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2677212957183468854}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8214003865525533169
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5410653716197419233}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5410653716197419233
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8214003865525533169}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 2.1827874e-12, y: 0.0056, z: 0.0021224993}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 546558866721775997}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8215434979247204119
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6949974457781871457}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6949974457781871457
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8215434979247204119}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 3.880511e-11, y: 0.00682, z: 0.0017000001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3241330294435219031}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8294071794396644226
 GameObject:
   m_ObjectHideFlags: 0
@@ -4360,7 +4399,7 @@ Transform:
   m_LocalScale: {x: 3.4558895, y: 3.4558895, z: 3.4558897}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4631785533153771416}
+  - {fileID: 4478970539263808119}
   m_Father: {fileID: 7471044525993467930}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6497356033118395930
@@ -4433,8 +4472,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   displayName: Pistol
+  inventoryIcon: {fileID: 21300000, guid: bfe6c0483d55c0f4ca94a1cf3a3e8321, type: 3}
   fireType: 0
-  muzzle: {fileID: 4631785533153771416}
+  muzzle: {fileID: 4478970539263808119}
   barrelAxis: {x: 0, y: 1, z: 0}
   magazineSize: 12
   startingReserve: 120
@@ -4472,11 +4512,11 @@ Transform:
   m_GameObject: {fileID: 8885565666969404654}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 2.1827874e-12, y: 0.0056, z: 0.0021224993}
+  m_LocalPosition: {x: 2.0495655e-13, y: 0.00559, z: 0.0016112676}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 546558866721775997}
+  m_Father: {fileID: 2354610790575235250}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8963648537096084711
 GameObject:

@@ -73,7 +73,7 @@ public static class RobberWeaponSetup
         var array=serializedWeapons.FindProperty("guns");array.arraySize=guns.Length;
         for(int i=0;i<guns.Length;i++) array.GetArrayElementAtIndex(i).objectReferenceValue=guns[i];
         serializedWeapons.FindProperty("selectedWeapon").intValue=0;
-        serializedWeapons.FindProperty("startEquipped").boolValue=true;
+        serializedWeapons.FindProperty("startEquipped").boolValue=false;
         serializedWeapons.ApplyModifiedPropertiesWithoutUndo();
         SetWeaponMaterials(player);
         PrefabUtility.SaveAsPrefabAsset(player.gameObject,PlayerPrefab);
@@ -116,6 +116,52 @@ public static class RobberWeaponSetup
             Renderer renderer=gun.GetComponent<Renderer>();
             renderer.sharedMaterials=Enumerable.Repeat(material,renderer.sharedMaterials.Length).ToArray();
         }
+    }
+
+    [MenuItem("Tools/Game Setup/Place Robber Guns In Shop")]
+    public static void PlaceGunsInShop()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first.");
+        PlayerController player=UnityEngine.Object.FindFirstObjectByType<PlayerController>();
+        WeaponController weapons=player.GetComponent<WeaponController>();
+        var all=UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+        Transform shop=all.FirstOrDefault(t=>t.name=="SHOP");
+        BoxCollider[] tables=all.Where(t=>t.name.StartsWith("Table Surface ",StringComparison.Ordinal))
+            .OrderBy(t=>t.name,StringComparer.Ordinal).Select(t=>t.GetComponent<BoxCollider>()).Where(c=>c!=null).ToArray();
+        if(shop==null || tables.Length<2) throw new InvalidOperationException("Existing shop tables are missing.");
+        GunDefinition[] guns=player.GetComponentsInChildren<GunDefinition>(true).OrderBy(g=>g.name,StringComparer.Ordinal).ToArray();
+        Undo.RegisterFullObjectHierarchyUndo(player.gameObject,"Move starting guns to shop");
+        var so=new SerializedObject(weapons);so.FindProperty("startEquipped").boolValue=false;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        Transform old=shop.Find("Shop Weapon Displays");
+        if(old!=null) Undo.DestroyObjectImmediate(old.gameObject);
+        GameObject displays=new GameObject("Shop Weapon Displays");
+        Undo.RegisterCreatedObjectUndo(displays,"Place shop guns");displays.transform.SetParent(shop,false);
+        for(int i=0;i<guns.Length;i++)
+        {
+            GunDefinition gun=guns[i];
+            gun.gameObject.SetActive(false);
+            int tableIndex=i%2,slot=i/2,count=(guns.Length+(tableIndex==0?1:0))/2;
+            Bounds tabletop=tables[tableIndex].bounds;
+            GameObject display=new GameObject("Shop "+gun.DisplayName,typeof(MeshFilter),typeof(MeshRenderer),typeof(BoxCollider),typeof(ShopGunPickup));
+            display.GetComponent<MeshFilter>().sharedMesh=gun.GetComponent<MeshFilter>().sharedMesh;
+            display.GetComponent<MeshRenderer>().sharedMaterials=gun.GetComponent<Renderer>().sharedMaterials;
+            Vector3 scale=gun.transform.lossyScale;
+            display.transform.localScale=new Vector3(Mathf.Abs(scale.x),Mathf.Abs(scale.y),Mathf.Abs(scale.z));
+            display.transform.rotation=Quaternion.LookRotation(Vector3.right,Vector3.forward);
+            Renderer renderer=display.GetComponent<Renderer>();
+            Vector3 target=new Vector3(tabletop.center.x,tabletop.max.y,
+                Mathf.Lerp(tabletop.min.z+.6f,tabletop.max.z-.6f,(slot+.5f)/count));
+            Bounds bounds=renderer.bounds;
+            display.transform.position+=target-bounds.center+Vector3.up*(bounds.extents.y+.012f);
+            Mesh mesh=display.GetComponent<MeshFilter>().sharedMesh;
+            BoxCollider collider=display.GetComponent<BoxCollider>();collider.center=mesh.bounds.center;collider.size=mesh.bounds.size;
+            display.GetComponent<ShopGunPickup>().Configure(i,gun.DisplayName);
+            display.transform.SetParent(displays.transform,true);
+        }
+        PrefabUtility.SaveAsPrefabAsset(player.gameObject,PlayerPrefab);
+        EditorSceneManager.MarkSceneDirty(shop.gameObject.scene);EditorSceneManager.SaveScene(shop.gameObject.scene);AssetDatabase.SaveAssets();
+        Debug.Log("Shop stocked with "+guns.Length+" guns. Player starts unarmed; take guns from the tables.");
     }
 
     [MenuItem("Tools/Game Setup/Repair Train Cars")]

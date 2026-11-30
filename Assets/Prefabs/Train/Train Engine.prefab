@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7458053517238448025}
+  - component: {fileID: 2843093184878009761}
   m_Layer: 0
   m_Name: Train Engine
   m_TagString: Untagged
@@ -32,6 +33,32 @@ Transform:
   - {fileID: 800457293410320292}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2843093184878009761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2995130470347001758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1536135286160b341a44eb01c59a32b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrainCarInterior
+  seats: []
+  wheelZones:
+  - m_Center: {x: 0, y: 0.15360926, z: -0.46497303}
+    m_Extent: {x: 0.91162324, y: 0.1536092, z: 0.6627951}
+  - m_Center: {x: 0, y: 0.15360947, z: 1.3138998}
+    m_Extent: {x: 0.91162324, y: 0.1536092, z: 0.66279507}
+  - m_Center: {x: 0, y: 0.3770389, z: 0.41300952}
+    m_Extent: {x: 1.6167558, y: 0.00000023841858, z: 1.9273281}
+  collisionSurfaces:
+  - source: {fileID: -3534920711011820904, guid: f05ab4bf0bdb1a14cb0c2510917ccc8d, type: 3}
+    twoSided: {fileID: 4300000, guid: 63f88b6baef45d540ba587addfa6d7e3, type: 2}
+  cargoFloor:
+    m_Center: {x: 0.00000011920929, y: 1.2292626, z: 0}
+    m_Extent: {x: 1.6167562, y: 0.98046255, z: 2.3403378}
 --- !u!1 &7117496530430172318
 GameObject:
   m_ObjectHideFlags: 0

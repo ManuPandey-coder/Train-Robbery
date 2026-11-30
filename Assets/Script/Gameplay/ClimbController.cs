@@ -30,9 +30,9 @@ public sealed class ClimbController : MonoBehaviour
     private Transform surface;
     private Rigidbody surfaceBody;
     private Vector3 startPelvisLocal;
-    private Vector3 wallPointLocal;
-    private Vector3 topPointLocal;
-    private Vector3 wallNormalLocal;
+    private Vector3 edgePelvisLocal;
+    private Vector3 standPelvisLocal;
+    private Vector3 facingLocal;
     private float climbProgress;
     private float climbDuration;
     private float climbUpElapsed;
@@ -40,9 +40,7 @@ public sealed class ClimbController : MonoBehaviour
     private float jumpArmedUntil;
     private bool climbing;
     private bool climbUpStarted;
-    private Vector3 renderedPelvisLocal;
-    private Vector3 renderedFacingLocal;
-    private bool renderPoseValid;
+    private bool finishRequested;
 
     public bool IsClimbing => climbing;
     private float virtualClimbInput;
@@ -76,7 +74,9 @@ public sealed class ClimbController : MonoBehaviour
 
         if (climbing)
         {
-            if (Input.GetAxisRaw("Vertical") + virtualClimbInput < -0.35f) EndClimb(false);
+            if (surface == null || player == null || player.PhysicsBody == null) { EndClimb(false); return; }
+            if (Input.GetAxisRaw("Vertical") + virtualClimbInput < -0.35f) { EndClimb(false); return; }
+            AdvanceClimb();
             return;
         }
 
@@ -88,26 +88,16 @@ public sealed class ClimbController : MonoBehaviour
         TryBeginClimb();
     }
 
-    private void FixedUpdate()
+    // Only two stages: move to the edge while input is held, then finish the
+    // climb-up clip. Progress advances every rendered frame instead of in jumps.
+    private void AdvanceClimb()
     {
-        if (!climbing) return;
-        if (surface == null || player == null || player.PhysicsBody == null)
-        {
-            EndClimb(false);
-            return;
-        }
-
-        float climbInput = Mathf.Max(0f, Input.GetAxisRaw("Vertical") + virtualClimbInput);
-        if (Input.GetButton("Jump") || virtualJumpHeld) climbInput = Mathf.Max(climbInput, 1f);
-        if (!climbUpStarted && climbInput < 0.05f)
-        {
-            player.SetExternalClimbAnimation(false, false);
-            return;
-        }
         if (!climbUpStarted)
         {
+            float climbInput = Mathf.Clamp01(Input.GetAxisRaw("Vertical") + virtualClimbInput);
+            if (Input.GetButton("Jump") || virtualJumpHeld) climbInput = 1f;
             climbProgress = Mathf.Clamp01(climbProgress +
-                                          Time.fixedDeltaTime * climbInput / Mathf.Max(0.1f, climbDuration));
+                                          Time.deltaTime * climbInput / Mathf.Max(0.1f, climbDuration));
             if (climbProgress >= 1f)
             {
                 climbProgress = 1f;
@@ -115,61 +105,37 @@ public sealed class ClimbController : MonoBehaviour
                 climbUpElapsed = 0f;
                 player.SetExternalClimbAnimation(false, playClimbUpAnimationAtEdge);
             }
-            else player.SetExternalClimbAnimation(true, false);
+            else player.SetExternalClimbAnimation(climbInput > .05f, false);
         }
         else
         {
-            // Once the body reaches the edge, top-out is one uninterrupted action.
-            // It must not pause halfway when the player releases the movement key.
-            climbUpElapsed = Mathf.Min(climbUpDuration, climbUpElapsed + Time.fixedDeltaTime);
+            climbUpElapsed = Mathf.Min(climbUpDuration, climbUpElapsed + Time.deltaTime);
             player.SetExternalClimbAnimation(false, playClimbUpAnimationAtEdge);
+            finishRequested = climbUpElapsed >= climbUpDuration;
         }
-        Vector3 wallPoint = surface.TransformPoint(wallPointLocal);
-        Vector3 topPoint = surface.TransformPoint(topPointLocal);
-        Vector3 wallNormal = surface.TransformDirection(wallNormalLocal).normalized;
-        Vector3 inward = -Vector3.ProjectOnPlane(wallNormal, Vector3.up).normalized;
-        if (inward.sqrMagnitude < 0.001f) inward = player.FacingDirection;
+    }
 
-        Vector3 start = surface.TransformPoint(startPelvisLocal);
-        Vector3 hang = wallPoint + wallNormal * 0.46f + Vector3.up * 0.12f;
-        Vector3 edgePose = topPoint + wallNormal * edgePoseOutset +
-                           Vector3.up * (player.StandingPelvisHeight * edgeHeightFraction);
-        Vector3 stand = topPoint + inward * standInset +
-                        Vector3.up * (player.StandingPelvisHeight + 0.035f);
+    private Vector3 CurrentLocalPosition => !climbUpStarted
+        ? Vector3.Lerp(startPelvisLocal, edgePelvisLocal, Smooth01(climbProgress))
+        : Vector3.Lerp(edgePelvisLocal, standPelvisLocal, Smooth01(climbUpElapsed / Mathf.Max(.01f, climbUpDuration)));
 
-        Vector3 pelvisPosition;
-        if (!climbUpStarted && climbProgress < 0.38f)
-        {
-            float t = Smooth01(climbProgress / 0.38f);
-            pelvisPosition = Vector3.Lerp(start, hang, t);
-        }
-        else if (!climbUpStarted)
-        {
-            float t = Smooth01((climbProgress - 0.38f) / 0.62f);
-            pelvisPosition = Vector3.Lerp(hang, edgePose, t);
-        }
-        else
-        {
-            float t = Smooth01(climbUpElapsed / Mathf.Max(0.01f, climbUpDuration));
-            pelvisPosition = Vector3.Lerp(edgePose, stand, t);
-        }
+    private Matrix4x4 PhysicsSurfaceMatrix => Matrix4x4.TRS(surfaceBody.position, surfaceBody.rotation, surface.lossyScale);
 
-        renderedPelvisLocal = surface.InverseTransformPoint(pelvisPosition);
-        renderedFacingLocal = surface.InverseTransformDirection(inward);
-        renderPoseValid = true;
-        player.SetExternalClimbPose(pelvisPosition, inward);
-        if (climbUpStarted && climbUpElapsed >= climbUpDuration) EndClimb(true);
+    private void FixedUpdate()
+    {
+        if (!climbing || MenuManager.BlocksGameplay) return;
+        if (surface == null || surfaceBody == null || player == null || player.PhysicsBody == null)
+        { EndClimb(false); return; }
+        // Physics follows the current rigidbody pose, including while hanging idle.
+        player.SetExternalClimbPose(PhysicsSurfaceMatrix.MultiplyPoint3x4(CurrentLocalPosition), surfaceBody.rotation * facingLocal);
+        if (finishRequested) EndClimb(true);
     }
 
     private void LateUpdate()
     {
-        if (!climbing || !renderPoseValid || surface == null || player == null) return;
-        // Rigidbody interpolation changes the displayed train pose between
-        // physics ticks. Rebuild the character's displayed pose from the same
-        // interpolated transform so it cannot shake or trail behind the train.
-        player.SetExternalClimbRenderPose(
-            surface.TransformPoint(renderedPelvisLocal),
-            surface.TransformDirection(renderedFacingLocal));
+        if (!climbing || surface == null || player == null) return;
+        // Render from the same interpolated surface as the visible truck/train.
+        player.SetExternalClimbRenderPose(surface.TransformPoint(CurrentLocalPosition), surface.TransformDirection(facingLocal));
     }
 
     private void TryBeginClimb()
@@ -255,10 +221,13 @@ public sealed class ClimbController : MonoBehaviour
         surface = targetBody.transform;
         Vector3 wallNormal = Vector3.ProjectOnPlane(wall.normal, Vector3.up).normalized;
 
-        startPelvisLocal = surface.InverseTransformPoint(player.PhysicsBody.position);
-        wallPointLocal = surface.InverseTransformPoint(wall.point);
-        topPointLocal = surface.InverseTransformPoint(top.point);
-        wallNormalLocal = surface.InverseTransformDirection(wallNormal);
+        Matrix4x4 inverse = PhysicsSurfaceMatrix.inverse;
+        startPelvisLocal = inverse.MultiplyPoint3x4(player.PhysicsBody.position);
+        edgePelvisLocal = inverse.MultiplyPoint3x4(top.point + wallNormal * edgePoseOutset +
+            Vector3.up * (player.StandingPelvisHeight * edgeHeightFraction));
+        standPelvisLocal = inverse.MultiplyPoint3x4(top.point - wallNormal * standInset +
+            Vector3.up * (player.StandingPelvisHeight + .035f));
+        facingLocal = Quaternion.Inverse(surfaceBody.rotation) * -wallNormal;
         float rise = Mathf.Max(0f, top.point.y - player.PhysicsBody.position.y);
         // This duration covers only reaching the edge. The full climb-up clip
         // has its own exact timer and drives the final movement onto the top.
@@ -266,9 +235,7 @@ public sealed class ClimbController : MonoBehaviour
         climbProgress = 0f;
         climbUpElapsed = 0f;
         climbUpStarted = false;
-        renderedPelvisLocal = startPelvisLocal;
-        renderedFacingLocal = surface.InverseTransformDirection(-wallNormal);
-        renderPoseValid = true;
+        finishRequested = false;
         jumpArmedUntil = 0f;
         climbing = true;
         player.SetExternalClimbAnimation(false, false);
@@ -277,26 +244,17 @@ public sealed class ClimbController : MonoBehaviour
     private void EndClimb(bool reachedTop)
     {
         if (!climbing) return;
+        climbing = false;
+        if (player == null || player.PhysicsBody == null) { surface=null;surfaceBody=null;return; }
         ClimbableSurface movingSurface = surfaceBody != null
             ? surfaceBody.GetComponent<ClimbableSurface>() : null;
         Vector3 inheritedVelocity = movingSurface != null
             ? movingSurface.GetVelocityAtPoint(player.PhysicsBody.position)
             : surfaceBody != null ? surfaceBody.GetPointVelocity(player.PhysicsBody.position) : Vector3.zero;
-        Vector3 wallNormal = surface != null
-            ? surface.TransformDirection(wallNormalLocal).normalized : -player.FacingDirection;
-        Vector3 inward = -Vector3.ProjectOnPlane(wallNormal, Vector3.up).normalized;
-        if (inward.sqrMagnitude < 0.001f) inward = player.FacingDirection;
-
-        Vector3 finishPosition = player.PhysicsBody.position;
-        if (reachedTop && surface != null)
-        {
-            Vector3 top = surface.TransformPoint(topPointLocal);
-            finishPosition = top + inward * standInset +
-                             Vector3.up * (player.StandingPelvisHeight + 0.035f);
-        }
-
-        climbing = false;
-        renderPoseValid = false;
+        Vector3 inward = surfaceBody != null ? surfaceBody.rotation * facingLocal : player.FacingDirection;
+        Vector3 finishPosition = surfaceBody != null && surface != null
+            ? PhysicsSurfaceMatrix.MultiplyPoint3x4(reachedTop ? standPelvisLocal : CurrentLocalPosition)
+            : player.PhysicsBody.position;
         player.FinishExternalClimbControl(finishPosition, inward, inheritedVelocity);
         surface = null;
         surfaceBody = null;

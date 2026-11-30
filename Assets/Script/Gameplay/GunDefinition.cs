@@ -5,9 +5,11 @@ public sealed class GunDefinition : MonoBehaviour
 {
     public enum FireType { Bullet, Laser }
     [SerializeField] private string displayName;
+    [SerializeField] private Sprite inventoryIcon;
     [SerializeField] private FireType fireType;
     [SerializeField] private Transform muzzle;
     [SerializeField] private Vector3 barrelAxis = Vector3.up;
+    [SerializeField] private Vector3 uprightAxis = Vector3.forward;
     [SerializeField, Min(1)] private int magazineSize = 12;
     [SerializeField, Min(0)] private int startingReserve = 120;
     [SerializeField, Min(.05f)] private float shotInterval = .2f;
@@ -20,9 +22,11 @@ public sealed class GunDefinition : MonoBehaviour
     [SerializeField, Range(0f,10f)] private float recoil = 1.5f;
     [SerializeField, ColorUsage(true,true)] private Color laserColor = new Color(0f,3f,5f);
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
+    public Sprite InventoryIcon => inventoryIcon;
     public FireType Type => fireType;
     public Transform Muzzle => muzzle != null ? muzzle : transform;
     public Vector3 BarrelAxis => barrelAxis.normalized;
+    public Vector3 UprightAxis => Vector3.ProjectOnPlane(uprightAxis,BarrelAxis).normalized;
     public int MagazineSize => magazineSize;
     public int Rounds { get; private set; }
     public int Reserve { get; private set; }

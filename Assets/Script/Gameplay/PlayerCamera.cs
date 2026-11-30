@@ -8,13 +8,23 @@ public sealed class PlayerCamera : MonoBehaviour
 {
     [SerializeField] private PlayerController target;
     [SerializeField] private float mouseSensitivity = 2.2f;
+    [SerializeField, Tooltip("Keep the desktop cursor visible for testing touch buttons. Hold right mouse to look, or use Tab to lock/unlock the cursor.")]
+    private bool freeDesktopCursor = true;
     [SerializeField] private float thirdPersonDistance = 5.2f;
     [SerializeField] private float thirdPersonHeight = 1.15f;
     [SerializeField] private float followSharpness = 14f;
     [SerializeField] private float collisionRadius = 0.2f;
-    [SerializeField, Range(0.2f, 0.6f)] private float firstPersonForwardOffset = 0.3f;
-    [SerializeField, Range(0.05f, 0.6f)] private float firstPersonNearClip = 0.32f;
+    [SerializeField, Range(0f, 0.12f)] private float firstPersonForwardOffset = 0.08f;
+    [SerializeField, Range(0f,.25f), Tooltip("Eye level above the head bone. Measured from the neutral standing pose to keep climbs and jumps stable.")]
+    private float firstPersonEyeLift = .12f;
+    [SerializeField, Range(0.02f, 0.12f)] private float firstPersonNearClip = 0.05f;
+    [Header("First-person look limits")]
+    [SerializeField, Range(20f, 80f)] private float firstPersonLookUp = 65f;
+    [SerializeField, Range(20f, 75f)] private float firstPersonLookDown = 55f;
+    [SerializeField, Range(30f, 100f)] private float seatedLookAngle = 80f;
+    [SerializeField, Range(30f, 90f)] private float climbingLookAngle = 65f;
     [SerializeField] private bool startInThirdPerson = true;
+    [SerializeField] private bool alwaysFirstPerson = true;
     [SerializeField, Range(2f, 30f)] private float recoilRecoverySharpness = 11f;
 
     private Camera viewCamera;
@@ -28,18 +38,28 @@ public sealed class PlayerCamera : MonoBehaviour
     private readonly List<RendererState> characterRenderers = new List<RendererState>();
     private SkinnedMeshRenderer firstPersonHands;
     private Mesh firstPersonHandsMesh;
+    private SkinnedMeshRenderer handSourceRenderer;
+    private MaterialPropertyBlock handProperties;
     private float recoilPitchOffset;
     private float recoilYawOffset;
     private VehicleInteraction vehicleInteractor;
 
-    public bool IsFirstPerson => !thirdPerson;
+    public bool IsFirstPerson => alwaysFirstPerson || !thirdPerson;
+    public bool CanSwitchView => !alwaysFirstPerson;
+    public void ApplyGameplayCursor()
+    {
+        bool free=Application.isMobilePlatform || freeDesktopCursor || MenuManager.BlocksGameplay;
+        Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;
+        Cursor.visible=!Application.isMobilePlatform && free;
+    }
 
     [SerializeField, Range(.02f, .5f)] private float touchLookSensitivity = .12f;
 
     public void ToggleViewFromHud()
     {
-        if (MenuManager.BlocksGameplay) return;
+        if (MenuManager.BlocksGameplay || alwaysFirstPerson) return;
         thirdPerson = !thirdPerson;
+        ClampLook();
         followAnchorReady = false;
         ApplyViewVisibility();
     }
@@ -49,12 +69,13 @@ public sealed class PlayerCamera : MonoBehaviour
         if (MenuManager.BlocksGameplay || !isActiveAndEnabled) return;
         float scale = 1080f / Mathf.Max(1, Screen.height);
         yaw += delta.x * touchLookSensitivity * scale;
-        pitch = Mathf.Clamp(pitch - delta.y * touchLookSensitivity * scale, -70f, 78f);
+        pitch -= delta.y * touchLookSensitivity * scale;
+        ClampLook();
     }
 
     public void ForceThirdPerson()
     {
-        if (thirdPerson) return;
+        if (thirdPerson || alwaysFirstPerson) return;
         thirdPerson = true;
         followAnchorReady = false;
         ApplyViewVisibility();
@@ -86,18 +107,37 @@ public sealed class PlayerCamera : MonoBehaviour
     private void Awake()
     {
         viewCamera = GetComponent<Camera>();
-        firstPersonNearClip = Mathf.Max(0.32f, firstPersonNearClip);
-        thirdPerson = startInThirdPerson;
+        firstPersonNearClip = Mathf.Clamp(firstPersonNearClip, .02f, .12f);
+        firstPersonForwardOffset = Mathf.Clamp(firstPersonForwardOffset, 0f, .12f);
+        thirdPerson = !alwaysFirstPerson && startInThirdPerson;
         yaw = transform.eulerAngles.y;
         if (!MenuManager.BlocksGameplay)
         {
-            Cursor.lockState = Application.isMobilePlatform ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = false;
+            ApplyGameplayCursor();
         }
         if (target == null) target = FindFirstObjectByType<PlayerController>();
         vehicleInteractor = target != null ? target.GetComponent<VehicleInteraction>() : null;
         BuildFirstPersonHands();
         ApplyViewVisibility();
+    }
+
+    private void OnEnable()
+    {
+        followAnchorReady = false;
+        ApplyViewVisibility();
+    }
+
+    private void ClampLook()
+    {
+        pitch = Mathf.Clamp(pitch, thirdPerson ? -70f : -firstPersonLookUp,
+            thirdPerson ? 78f : firstPersonLookDown);
+        if (thirdPerson || target == null || (!target.IsVehicleSeated && !target.IsExternallyControlled)) return;
+        Vector3 facing = target.FacingDirection;
+        if (target.IsVehicleSeated && vehicleInteractor != null && vehicleInteractor.CurrentVehicle != null)
+            facing = vehicleInteractor.CurrentVehicle.transform.forward;
+        float bodyYaw = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
+        float limit = target.IsVehicleSeated ? seatedLookAngle : climbingLookAngle;
+        yaw = bodyYaw + Mathf.Clamp(Mathf.DeltaAngle(bodyYaw, yaw), -limit, limit);
     }
 
     private void Update()
@@ -111,10 +151,11 @@ public sealed class PlayerCamera : MonoBehaviour
         if (vehicleInteractor == null && target != null)
             vehicleInteractor = target.GetComponent<VehicleInteraction>();
         bool vehicleMenuOpen = vehicleInteractor != null && vehicleInteractor.WantsCursor;
+        if(!Application.isMobilePlatform && Input.GetKeyDown(KeyCode.Tab))
+        {freeDesktopCursor=!freeDesktopCursor;ApplyGameplayCursor();}
         if (Input.GetKeyDown(KeyCode.C))
         {
-            thirdPerson = !thirdPerson;
-            ApplyViewVisibility();
+            ToggleViewFromHud();
         }
         if (vehicleMenuOpen)
         {
@@ -126,19 +167,29 @@ public sealed class PlayerCamera : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
-        if (!Application.isMobilePlatform && !vehicleMenuOpen && Input.GetMouseButtonDown(0) &&
-            (UnityEngine.EventSystems.EventSystem.current == null ||
-             !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
+        if (!Application.isMobilePlatform && !vehicleMenuOpen && freeDesktopCursor)
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
-        if (!Application.isMobilePlatform && !vehicleMenuOpen && Cursor.lockState == CursorLockMode.Locked)
+        bool pointerOnUi=false;
+        var events=UnityEngine.EventSystems.EventSystem.current;
+        if(freeDesktopCursor && Input.GetMouseButton(1) && events!=null)
+        {
+            var pointer=new UnityEngine.EventSystems.PointerEventData(events){position=Input.mousePosition};
+            var hits=new List<UnityEngine.EventSystems.RaycastResult>();events.RaycastAll(pointer,hits);
+            foreach(var hit in hits)
+                if(hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>()!=null ||
+                    hit.gameObject.GetComponentInParent<MobileJoystick>()!=null){pointerOnUi=true;break;}
+        }
+        if (!Application.isMobilePlatform && !vehicleMenuOpen &&
+            (Cursor.lockState == CursorLockMode.Locked || (freeDesktopCursor && Input.GetMouseButton(1) && !pointerOnUi)))
         {
             yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
-            pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * mouseSensitivity, -70f, 78f);
+            pitch -= Input.GetAxis("Mouse Y") * mouseSensitivity;
         }
+        ClampLook();
         float recoilBlend = 1f - Mathf.Exp(-recoilRecoverySharpness * Time.deltaTime);
         recoilPitchOffset = Mathf.Lerp(recoilPitchOffset, 0f, recoilBlend);
         recoilYawOffset = Mathf.Lerp(recoilYawOffset, 0f, recoilBlend);
@@ -147,6 +198,8 @@ public sealed class PlayerCamera : MonoBehaviour
     private void LateUpdate()
     {
         if (target == null || target.Pelvis == null) return;
+        if(alwaysFirstPerson && thirdPerson){thirdPerson=false;ApplyViewVisibility();}
+        ClampLook();
         Vector3 rawAnchor = target.CameraAnchorPosition;
         if (!followAnchorReady)
         {
@@ -167,7 +220,8 @@ public sealed class PlayerCamera : MonoBehaviour
 
         Vector3 targetPosition = smoothedFollowAnchor;
         Quaternion lookRotation = Quaternion.Euler(
-            Mathf.Clamp(pitch + recoilPitchOffset, -75f, 82f), yaw + recoilYawOffset, 0f);
+            Mathf.Clamp(pitch + recoilPitchOffset, thirdPerson ? -75f : -firstPersonLookUp,
+                thirdPerson ? 82f : firstPersonLookDown), yaw + recoilYawOffset, 0f);
         Vector3 focus = targetPosition + Vector3.up * thirdPersonHeight;
         Vector3 desired;
 
@@ -186,24 +240,16 @@ public sealed class PlayerCamera : MonoBehaviour
         }
         else
         {
-            Transform head = target.Head != null ? target.Head : target.Pelvis;
-            if (firstPersonEyeHeight < 0f)
-            {
-                float measuredHeight = head.position.y - rawAnchor.y;
-                firstPersonEyeHeight = Mathf.Clamp(measuredHeight, 0.48f, Mathf.Max(0.55f, thirdPersonHeight));
-            }
+            firstPersonEyeHeight = target.StandingHeadHeight + firstPersonEyeLift;
 
             // First person must stay locked to the latest interpolated physics
             // pose. Additional anchor/camera smoothing creates visible trailing
             // whenever the player accelerates or changes look direction.
             Vector3 rawFirstPersonAnchor = rawAnchor + Vector3.up * firstPersonEyeHeight;
             smoothedFirstPersonAnchor = rawFirstPersonAnchor;
-            WeaponController weapons = target.GetComponent<WeaponController>();
-            bool showingGun = weapons != null && weapons.HeldWeapon != null && !target.IsVehicleSeated;
-            // The body is hidden in first person. Keep the camera behind the
-            // wrist and retain the whole gun instead of clipping its rear away.
-            desired = rawFirstPersonAnchor + lookRotation * Vector3.forward * (showingGun ? .08f : firstPersonForwardOffset);
-            viewCamera.nearClipPlane = showingGun ? .06f : firstPersonNearClip;
+            // Equipping a gun must not move the camera or change its clipping plane.
+            desired = rawFirstPersonAnchor + lookRotation * Vector3.forward * firstPersonForwardOffset;
+            viewCamera.nearClipPlane = firstPersonNearClip;
         }
 
         if (thirdPerson)
@@ -262,7 +308,7 @@ public sealed class PlayerCamera : MonoBehaviour
         {
             if (bones[i] == null) continue;
             string boneName = bones[i].name.ToLowerInvariant();
-            if (boneName.StartsWith("arm.") || boneName.StartsWith("forearm.") || boneName.StartsWith("hand.") ||
+            if (boneName.StartsWith("forearm.") || boneName.StartsWith("hand.") ||
                 (target.LeftHand != null && bones[i].IsChildOf(target.LeftHand)) ||
                 (target.RightHand != null && bones[i].IsChildOf(target.RightHand)))
                 armBoneIndices.Add(i);
@@ -282,9 +328,9 @@ public sealed class PlayerCamera : MonoBehaviour
                 int a = sourceTriangles[t];
                 int b = sourceTriangles[t + 1];
                 int c = sourceTriangles[t + 2];
-                if (ArmWeight(weights[a], armBoneIndices) < 0.42f ||
-                    ArmWeight(weights[b], armBoneIndices) < 0.42f ||
-                    ArmWeight(weights[c], armBoneIndices) < 0.42f)
+                if (ArmWeight(weights[a], armBoneIndices) < 0.65f ||
+                    ArmWeight(weights[b], armBoneIndices) < 0.65f ||
+                    ArmWeight(weights[c], armBoneIndices) < 0.65f)
                     continue;
                 handTriangles.Add(a);
                 handTriangles.Add(b);
@@ -315,6 +361,7 @@ public sealed class PlayerCamera : MonoBehaviour
         firstPersonHands.updateWhenOffscreen = true;
         firstPersonHands.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         firstPersonHands.receiveShadows = false;
+        handSourceRenderer = bodyRenderer;
     }
 
     private static float ArmWeight(BoneWeight weight, HashSet<int> armBones)
@@ -329,8 +376,7 @@ public sealed class PlayerCamera : MonoBehaviour
 
     private void ApplyViewVisibility()
     {
-        bool handsReady = firstPersonHands != null;
-        bool hideFullCharacter = !thirdPerson && handsReady;
+        bool hideFullCharacter = !thirdPerson;
         for (int i = 0; i < characterRenderers.Count; i++)
         {
             RendererState state = characterRenderers[i];
@@ -338,7 +384,15 @@ public sealed class PlayerCamera : MonoBehaviour
                 state.renderer.forceRenderingOff = state.forceRenderingOff || hideFullCharacter;
         }
         if (firstPersonHands != null)
+        {
             firstPersonHands.forceRenderingOff = thirdPerson;
+            if(handSourceRenderer!=null)
+            {
+                if(handProperties==null) handProperties=new MaterialPropertyBlock();
+                handSourceRenderer.GetPropertyBlock(handProperties);
+                firstPersonHands.SetPropertyBlock(handProperties);
+            }
+        }
     }
 
     private void OnDisable()

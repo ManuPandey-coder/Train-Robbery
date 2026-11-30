@@ -60,6 +60,19 @@ public sealed class TrainManager : MonoBehaviour
     [Tooltip("Use zero for a different consist each run, or a fixed value for repeatable wagon choices.")]
     [SerializeField] private int randomSeed;
 
+    [Header("Passengers")]
+    [SerializeField] private TrainPassenger passengerPrefab;
+    [SerializeField, Range(0,20)] private int passengersPerCar = 12;
+    [SerializeField, Min(1f)] private float passengerThreatRange = 22f;
+    [SerializeField, Range(.2f,1.5f)] private float passengerStandSeconds = .6f;
+    [SerializeField, Min(1f)] private float passengerCalmSeconds = 5f;
+    private WeaponController playerWeapons;
+    [Header("Loot cargo")]
+    [SerializeField] private TrainCargo cargoPrefab;
+    [SerializeField, Range(0,12)] private int boxesPerCargoCar = 5;
+    [SerializeField, Min(1)] private int minimumCargoValue = 75;
+    [SerializeField, Min(1)] private int maximumCargoValue = 250;
+
     [Header("Wheel Impact Safety")]
     [Tooltip("Lower-side train contacts knock the player away instead of trapping them under a wheel.")]
     [SerializeField] private bool knockPlayerFromWheels = true;
@@ -135,6 +148,12 @@ public sealed class TrainManager : MonoBehaviour
             Destroy(train.Root);
             activeTrains.RemoveAt(i);
         }
+    }
+
+    private void LateUpdate()
+    {
+        if(playerWeapons==null)playerWeapons=FindFirstObjectByType<WeaponController>();
+        TrainPassenger.UpdateGunThreat(playerWeapons,Camera.main,passengerThreatRange);
     }
 
     [ContextMenu("Spawn Train Now")]
@@ -270,7 +289,47 @@ public sealed class TrainManager : MonoBehaviour
         AddMeshColliders(visual);
 
         Bounds placedBounds = CalculateBoundsRelativeTo(consist, car);
+        var interior=visual.GetComponent<TrainCarInterior>();
+        if(interior!=null && passengerPrefab!=null)PopulatePassengers(interior);
+        if(!firstCar && interior!=null && interior.Seats.Length==0 && cargoPrefab!=null)PopulateCargo(interior);
         return placedBounds.min.z;
+    }
+
+    private void PopulatePassengers(TrainCarInterior interior)
+    {
+        var random=randomSeed==0?new System.Random(unchecked(Environment.TickCount+interior.GetInstanceID())):
+            new System.Random(unchecked(randomSeed+departureNumber*7919+interior.transform.GetSiblingIndex()*31));
+        var indices=new List<int>();for(int i=0;i<interior.Seats.Length;i++)indices.Add(i);
+        for(int i=indices.Count-1;i>0;i--){int j=random.Next(i+1);int temp=indices[i];indices[i]=indices[j];indices[j]=temp;}
+        int count=Mathf.Min(passengersPerCar,indices.Count);
+        for(int i=0;i<count;i++)
+        {
+            var seat=interior.Seats[indices[i]];
+            var passenger=Instantiate(passengerPrefab,interior.transform,false);
+            passenger.name="Passenger "+(i+1).ToString("00");
+            var scale=interior.transform.lossyScale;
+            passenger.transform.localScale=new Vector3(1f/Mathf.Abs(scale.x),1f/Mathf.Abs(scale.y),1f/Mathf.Abs(scale.z));
+            passenger.Initialize(interior.transform.TransformPoint(seat.cushion),interior.transform.TransformPoint(seat.standingPoint),
+                interior.transform.TransformDirection(seat.facing).normalized,random,passengerStandSeconds,passengerCalmSeconds);
+        }
+    }
+    private void PopulateCargo(TrainCarInterior interior)
+    {
+        var random=new System.Random(unchecked(Environment.TickCount+interior.GetInstanceID()));
+        var floor=interior.CargoFloor;var scale=interior.transform.lossyScale;
+        for(int i=0;i<boxesPerCargoCar;i++)
+        {
+            var cargo=Instantiate(cargoPrefab,interior.transform,false);cargo.name="Loot Crate "+(i+1).ToString("00");
+            cargo.transform.localScale=new Vector3(1f/Mathf.Abs(scale.x),1f/Mathf.Abs(scale.y),1f/Mathf.Abs(scale.z));
+            int rows=Mathf.CeilToInt(boxesPerCargoCar/2f);
+            float z=Mathf.Lerp(floor.min.z+.8f,floor.max.z-.8f,(i/2+.5f)/rows);
+            float x=floor.center.x+(i%2==0?-1:1)*floor.size.x*.22f;
+            var point=interior.transform.TransformPoint(new Vector3(x,floor.min.y,z));
+            cargo.transform.position=point+Vector3.up*.31f;
+            cargo.transform.rotation=interior.transform.rotation*Quaternion.Euler(0,(float)random.NextDouble()*30f-15f,0);
+            int low=Mathf.Clamp(minimumCargoValue,1,1000000),high=Mathf.Clamp(maximumCargoValue,low,1000000);
+            cargo.Configure(random.Next(low,high+1));
+        }
     }
 
     private string PickWagonName(System.Random random)
@@ -344,7 +403,8 @@ public sealed class TrainManager : MonoBehaviour
             MeshFilter filter = filters[i];
             if (filter.sharedMesh == null) continue;
             MeshCollider collider = filter.gameObject.AddComponent<MeshCollider>();
-            collider.sharedMesh = filter.sharedMesh;
+            var interior=filter.GetComponentInParent<TrainCarInterior>();
+            collider.sharedMesh = interior!=null?interior.CollisionMesh(filter.sharedMesh):filter.sharedMesh;
             collider.convex = false;
             collider.cookingOptions = MeshColliderCookingOptions.CookForFasterSimulation |
                                       MeshColliderCookingOptions.EnableMeshCleaning |
@@ -462,8 +522,7 @@ public sealed class TrainWheelHazard : MonoBehaviour
     private readonly Dictionary<PlayerController, float> nextAllowedHit =
         new Dictionary<PlayerController, float>();
     private Rigidbody trainBody;
-    private float lowestLocalY;
-    private float highestWheelLocalY;
+    private readonly List<(Transform frame, Bounds bounds)> wheels = new List<(Transform, Bounds)>();
     private float pushSpeed;
     private float liftSpeed;
     private float ragdollSeconds;
@@ -472,26 +531,36 @@ public sealed class TrainWheelHazard : MonoBehaviour
         float outwardSpeed, float upwardSpeed, float fallSeconds)
     {
         trainBody = body;
-        lowestLocalY = localBounds.min.y - 0.08f;
-        highestWheelLocalY = Mathf.Lerp(localBounds.min.y, localBounds.max.y,
-            Mathf.Clamp01(heightFraction)) + 0.08f;
+        wheels.Clear();
+        foreach(var car in GetComponentsInChildren<TrainCarInterior>())
+            foreach(var bounds in car.WheelZones)wheels.Add((car.transform,bounds));
         pushSpeed = outwardSpeed;
         liftSpeed = upwardSpeed;
         ragdollSeconds = fallSeconds;
     }
 
-    private void OnCollisionEnter(Collision collision)
+    public bool IsWheelContact(Vector3 point, Vector3 normal)
+    {
+        // A floor or a seat can be as low as the wheels; height alone is never enough.
+        if(Mathf.Abs(Vector3.Dot(normal,Vector3.up))>.65f)return false;
+        foreach(var zone in wheels)
+            if(zone.frame!=null && zone.bounds.Contains(zone.frame.InverseTransformPoint(point)))return true;
+        return false;
+    }
+    private void OnCollisionEnter(Collision collision) => CheckWheelContact(collision);
+    private void OnCollisionStay(Collision collision) => CheckWheelContact(collision);
+    private void CheckWheelContact(Collision collision)
     {
         PlayerController player = collision.collider != null
             ? collision.collider.GetComponentInParent<PlayerController>() : null;
-        if (player == null || player.IsVehicleSeated || player.IsKnockedDown) return;
+        if (player == null || player.IsVehicleSeated || player.IsKnockedDown || player.IsExternallyControlled) return;
         if (nextAllowedHit.TryGetValue(player, out float nextTime) && Time.time < nextTime) return;
 
         bool wheelContact = false;
         for (int i = 0; i < collision.contactCount; i++)
         {
-            float localHeight = transform.InverseTransformPoint(collision.GetContact(i).point).y;
-            if (localHeight < lowestLocalY || localHeight > highestWheelLocalY) continue;
+            var contact=collision.GetContact(i);
+            if (!IsWheelContact(contact.point,contact.normal)) continue;
             wheelContact = true;
             break;
         }
@@ -502,8 +571,9 @@ public sealed class TrainWheelHazard : MonoBehaviour
         float side = Mathf.Abs(localPlayer.x) > 0.05f ? Mathf.Sign(localPlayer.x) : 1f;
         Vector3 outward = Vector3.ProjectOnPlane(transform.right * side, Vector3.up).normalized;
         if (outward.sqrMagnitude < 0.001f) outward = Vector3.right;
-        Vector3 trainVelocity = trainBody != null && player.PhysicsBody != null
-            ? trainBody.GetPointVelocity(player.PhysicsBody.position) : Vector3.zero;
+        var surface=GetComponent<ClimbableSurface>();
+        Vector3 trainVelocity = surface!=null && player.PhysicsBody!=null?surface.GetVelocityAtPoint(player.PhysicsBody.position):
+            trainBody != null && player.PhysicsBody != null ? trainBody.GetPointVelocity(player.PhysicsBody.position) : Vector3.zero;
         Vector3 knockVelocity = outward * pushSpeed + Vector3.up * liftSpeed;
 
         nextAllowedHit[player] = Time.time + ragdollSeconds + 0.8f;

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1613299263984914412}
+  - component: {fileID: 5167602785542302716}
   m_Layer: 0
   m_Name: Passenger Car
   m_TagString: Untagged
@@ -32,6 +33,92 @@ Transform:
   - {fileID: 1578845819114270073}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5167602785542302716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3054413025382154356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1536135286160b341a44eb01c59a32b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrainCarInterior
+  seats:
+  - cushion: {x: -0.67058885, y: 0.676, z: -3.2892082}
+    standingPoint: {x: -0.23, y: 0.26880005, z: -3.2892082}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: 0.67058885, y: 0.676, z: -3.2892082}
+    standingPoint: {x: 0.23, y: 0.26880005, z: -3.2892082}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: -0.67058897, y: 0.676, z: -2.7169254}
+    standingPoint: {x: -0.23, y: 0.26880005, z: -2.7169254}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: 0.67058897, y: 0.676, z: -2.7169254}
+    standingPoint: {x: 0.23, y: 0.26880005, z: -2.7169254}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: -0.67058885, y: 0.676, z: -1.7786949}
+    standingPoint: {x: -0.23, y: 0.26880005, z: -1.7786949}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: 0.67058885, y: 0.676, z: -1.7786949}
+    standingPoint: {x: 0.23, y: 0.26880005, z: -1.7786949}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: -0.67058897, y: 0.676, z: -1.206412}
+    standingPoint: {x: -0.23, y: 0.26880005, z: -1.206412}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: 0.67058897, y: 0.676, z: -1.206412}
+    standingPoint: {x: 0.23, y: 0.26880005, z: -1.206412}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: -0.67058885, y: 0.676, z: -0.26818106}
+    standingPoint: {x: -0.23, y: 0.26880005, z: -0.26818106}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: 0.67058885, y: 0.676, z: -0.26818106}
+    standingPoint: {x: 0.23, y: 0.26880005, z: -0.26818106}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: -0.67058897, y: 0.676, z: 0.30410165}
+    standingPoint: {x: -0.23, y: 0.26880005, z: 0.30410165}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: 0.67058897, y: 0.676, z: 0.30410165}
+    standingPoint: {x: 0.23, y: 0.26880005, z: 0.30410165}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: -0.67058885, y: 0.676, z: 1.2423323}
+    standingPoint: {x: -0.23, y: 0.26880005, z: 1.2423323}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: 0.67058885, y: 0.676, z: 1.2423323}
+    standingPoint: {x: 0.23, y: 0.26880005, z: 1.2423323}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: -0.67058897, y: 0.676, z: 1.8146152}
+    standingPoint: {x: -0.23, y: 0.26880005, z: 1.8146152}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: 0.67058897, y: 0.676, z: 1.8146152}
+    standingPoint: {x: 0.23, y: 0.26880005, z: 1.8146152}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: -0.67058885, y: 0.676, z: 2.752846}
+    standingPoint: {x: -0.23, y: 0.26880005, z: 2.752846}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: 0.67058885, y: 0.676, z: 2.752846}
+    standingPoint: {x: 0.23, y: 0.26880005, z: 2.752846}
+    facing: {x: 0, y: 0, z: 1}
+  - cushion: {x: -0.67058897, y: 0.676, z: 3.325129}
+    standingPoint: {x: -0.23, y: 0.26880005, z: 3.325129}
+    facing: {x: 0, y: 0, z: -1}
+  - cushion: {x: 0.67058897, y: 0.676, z: 3.325129}
+    standingPoint: {x: 0.23, y: 0.26880005, z: 3.325129}
+    facing: {x: 0, y: 0, z: -1}
+  wheelZones:
+  - m_Center: {x: 0, y: 0.15360971, z: -0.044814527}
+    m_Extent: {x: 0.91162324, y: 0.1536092, z: 0.6627952}
+  - m_Center: {x: 0, y: 0.1536101, z: 3.2416806}
+    m_Extent: {x: 0.91162324, y: 0.15360919, z: 0.66279507}
+  - m_Center: {x: 0, y: 0.15360932, z: -3.2588346}
+    m_Extent: {x: 0.91162324, y: 0.15360919, z: 0.6627953}
+  collisionSurfaces:
+  - source: {fileID: -194671867872899941, guid: f05ab4bf0bdb1a14cb0c2510917ccc8d, type: 3}
+    twoSided: {fileID: 4300000, guid: 8d04340afbbf4194b9d1fba02cbe4a42, type: 2}
+  cargoFloor:
+    m_Center: {x: 0, y: 1.2292628, z: 0}
+    m_Extent: {x: 1.6167561, y: 0.9804628, z: 5.2193427}
 --- !u!1 &6063654809335930585
 GameObject:
   m_ObjectHideFlags: 0

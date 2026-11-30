@@ -42,7 +42,17 @@ public sealed class MenuManager : MonoBehaviour
     [SerializeField] private VehicleController truck;
     [SerializeField] private Camera sceneCamera;
     [SerializeField, Range(0.5f, 3f)] private float truckViewDistance = 1.15f;
+    [Header("Truck Preview Camera")]
+    [SerializeField, Range(-80f, 80f)] private float truckViewYaw = -35f;
+    [SerializeField, Range(5f, 30f)] private float truckViewPitch = 14f;
+    [SerializeField, Range(.5f,.8f)] private float truckScreenPosition = .7f;
     [SerializeField, Range(0.5f, 3f)] private float characterViewDistance = 1.85f;
+    [Header("Character Preview Camera")]
+    [SerializeField, Range(-90f,90f)] private float characterViewYaw = 15f;
+    [SerializeField, Range(-15f,30f)] private float characterViewPitch = 4f;
+    [SerializeField, Range(25f,60f)] private float characterViewFieldOfView = 35f;
+    [SerializeField, Range(.6f,.8f)] private float characterScreenPosition = .72f;
+    [SerializeField, Range(.5f,.9f)] private float characterFrameHeight = .8f;
     [Header("Customization Layout")]
     [SerializeField] private bool fitCustomizationControls = true;
 
@@ -55,6 +65,7 @@ public sealed class MenuManager : MonoBehaviour
     private CharacterAppearance.Category category;
     private bool gameplayStarted;
     private bool customizing;
+    private float gameplayFieldOfView;
 
     public static void Ensure(PlayerController scenePlayer)
     {
@@ -68,6 +79,7 @@ public sealed class MenuManager : MonoBehaviour
     private void Awake()
     {
         ResolveSceneObjects();
+        if(sceneCamera!=null) gameplayFieldOfView=sceneCamera.fieldOfView;
         if (fitCustomizationControls) RepairCustomizationLayout();
         BindButtons();
         if (openMainMenuAtStart) ShowMainMenu();
@@ -89,8 +101,19 @@ public sealed class MenuManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        RestoreCameraLens();
         Time.timeScale = 1f;
         BlocksGameplay = false;
+    }
+
+    private void LateUpdate()
+    {
+        if(customizing && BlocksGameplay && player!=null) Focus(player.gameObject,characterViewDistance);
+    }
+
+    private void RestoreCameraLens()
+    {
+        if(sceneCamera!=null && gameplayFieldOfView>0f) sceneCamera.fieldOfView=gameplayFieldOfView;
     }
 
     private void ResolveSceneObjects()
@@ -266,6 +289,7 @@ public sealed class MenuManager : MonoBehaviour
 
     private void StartOrResumeGame()
     {
+        RestoreCameraLens();
         gameplayStarted = true;
         customizing = false;
         BlocksGameplay = false;
@@ -279,12 +303,13 @@ public sealed class MenuManager : MonoBehaviour
             gameplayCamera.enabled = true;
             if (player != null) gameplayCamera.Target = player;
         }
-        Cursor.lockState = Application.isMobilePlatform ? CursorLockMode.None : CursorLockMode.Locked;
-        Cursor.visible = false;
+        if(gameplayCamera!=null)gameplayCamera.ApplyGameplayCursor();
+        else {Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
     }
 
     private void ShowMainMenu()
     {
+        RestoreCameraLens();
         customizing = false;
         BlocksGameplay = true;
         Time.timeScale = pauseWhileMenuIsOpen ? 0f : 1f;
@@ -327,7 +352,7 @@ public sealed class MenuManager : MonoBehaviour
 
     private void ChangeCategory(int direction)
     {
-        int count = 3;
+        int count = System.Enum.GetValues(typeof(CharacterAppearance.Category)).Length;
         category = (CharacterAppearance.Category)(((int)category + direction + count) % count);
         RefreshCustomizationLabels();
     }
@@ -342,7 +367,7 @@ public sealed class MenuManager : MonoBehaviour
     private void RefreshCustomizationLabels()
     {
         int selected = appearance != null ? appearance.GetIndex(category) : 0;
-        string option = CharacterAppearance.GetOptionName(category, selected).ToUpperInvariant();
+        string option = appearance != null ? appearance.GetOptionName(category, selected).ToUpperInvariant() : "NONE";
         if (categoryLabel != null) categoryLabel.text = category.ToString().ToUpperInvariant();
         if (optionLabel != null) optionLabel.text = option;
     }
@@ -356,13 +381,31 @@ public sealed class MenuManager : MonoBehaviour
             Renderer body = target.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r=>r.name=="BODY");
             if (body != null)
             {
-                Vector3 front = Vector3.ProjectOnPlane(player.FacingDirection,Vector3.up).normalized;
+                Bounds framing=body.bounds;
+                foreach(Renderer part in target.GetComponentsInChildren<Renderer>(true))
+                {
+                    if(part.GetComponentInParent<GunDefinition>()!=null || part.name=="FirstPersonHandsOnly") continue;
+                    if((part.gameObject.activeInHierarchy || part.name=="HAT") && part.bounds.size.sqrMagnitude>.0001f)
+                        framing.Encapsulate(part.bounds);
+                }
+                Vector3 front = player.FacingDirection;
+                if(player.RightUpperArm!=null && player.LeftUpperArm!=null)
+                    front=Vector3.Cross(player.RightUpperArm.position-player.LeftUpperArm.position,Vector3.up);
+                front=Vector3.ProjectOnPlane(front,Vector3.up).normalized;
                 if(front.sqrMagnitude<.1f) front=Vector3.back;
+                front=Quaternion.AngleAxis(characterViewYaw,Vector3.up)*front;
                 Vector3 cameraRight=Vector3.Cross(Vector3.up,-front).normalized;
-                float characterDistance=Mathf.Max(2.2f,body.bounds.size.y*distanceScale*.72f);
-                Vector3 previewCenter=body.bounds.center-cameraRight*(characterDistance*.26f);
-                sceneCamera.transform.position=previewCenter+front*characterDistance+Vector3.up*.08f;
-                sceneCamera.transform.rotation=Quaternion.LookRotation(previewCenter-sceneCamera.transform.position);
+                sceneCamera.fieldOfView=characterViewFieldOfView;
+                float tangent=Mathf.Tan(characterViewFieldOfView*Mathf.Deg2Rad*.5f);
+                float aspect=Mathf.Max(.4f,sceneCamera.aspect);
+                float characterDistance=Mathf.Max(framing.extents.y/(tangent*characterFrameHeight),
+                    framing.extents.x/(tangent*aspect*.46f))*Mathf.Max(.5f,distanceScale/1.85f);
+                float pitch=characterViewPitch*Mathf.Deg2Rad;
+                Vector3 orbit=front*Mathf.Cos(pitch)+Vector3.up*Mathf.Sin(pitch);
+                float horizontalOffset=(characterScreenPosition*2f-1f)*characterDistance*tangent*aspect;
+                Vector3 previewCenter=framing.center-cameraRight*horizontalOffset;
+                sceneCamera.transform.SetPositionAndRotation(previewCenter+orbit*characterDistance,
+                    Quaternion.LookRotation(-orbit,Vector3.up));
                 return;
             }
         }
@@ -371,6 +414,20 @@ public sealed class MenuManager : MonoBehaviour
         Bounds bounds = renderers[0].bounds;
         for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
         float distance = Mathf.Max(3.4f, bounds.size.magnitude * distanceScale);
+        if(truck!=null && target==truck.gameObject)
+        {
+            Vector3 front=Vector3.ProjectOnPlane(truck.transform.forward,Vector3.up).normalized;
+            if(front.sqrMagnitude<.01f) front=Vector3.forward;
+            front=Quaternion.AngleAxis(truckViewYaw,Vector3.up)*front;
+            float angle=truckViewPitch*Mathf.Deg2Rad;
+            Vector3 orbit=front*Mathf.Cos(angle)+Vector3.up*Mathf.Sin(angle);
+            Vector3 focus=bounds.center+Vector3.up*(bounds.extents.y*.05f);
+            Vector3 right=Vector3.Cross(Vector3.up,-front).normalized;
+            float halfWidth=distance*Mathf.Tan(sceneCamera.fieldOfView*Mathf.Deg2Rad*.5f)*sceneCamera.aspect;
+            focus-=right*((truckScreenPosition*2f-1f)*halfWidth);
+            sceneCamera.transform.SetPositionAndRotation(focus+orbit*distance,Quaternion.LookRotation(-orbit,Vector3.up));
+            return;
+        }
         sceneCamera.transform.position = bounds.center + new Vector3(0f, bounds.extents.y * 0.28f, -distance);
         sceneCamera.transform.rotation = Quaternion.LookRotation(
             bounds.center + Vector3.up * (bounds.extents.y * 0.12f) - sceneCamera.transform.position);
