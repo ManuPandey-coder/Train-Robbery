@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 0.92
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 5072c671f5d9f4003a83241b424bb0f0, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: cb879a436a7692845a0f2ed7883aa098, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -175403,8 +175403,11 @@ GameObject:
   - component: {fileID: 805050928}
   - component: {fileID: 805050927}
   - component: {fileID: 805050926}
+  - component: {fileID: 805050931}
+  - component: {fileID: 805050932}
+  - component: {fileID: 805050930}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: gunnybag
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -175497,12 +175500,70 @@ Transform:
   m_GameObject: {fileID: 805050925}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 24.15714, y: 1.849, z: -10.347}
+  m_LocalPosition: {x: 24.15714, y: 1.631, z: -10.347}
   m_LocalScale: {x: 0.13576658, y: 0.20233, z: 0.13261971}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!54 &805050930
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805050925}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &805050931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805050925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a5d79c84f314f34ca0db13cfaccaa96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DroppedBag
+  contents: []
+  pickupRange: 3
+--- !u!114 &805050932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805050925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25207246e94190140995082c10b103c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThrowItem
+  lightItemForce: 12
+  minimumForce: 3
+  upwardForce: 2
+  referenceWeight: 5
+  throwKey: 21
 --- !u!1001 &805976512
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -222496,6 +222557,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7801951463154691271, guid: ca534e84f6d17314ca231b55a9b3ff0e, type: 3}
   m_PrefabInstance: {fileID: 1029134993}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1029251424
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1029251425}
+  m_Layer: 0
+  m_Name: BagDropPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1029251425
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1029251424}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7728341811208196529}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1029317309
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -356677,6 +356769,9 @@ MonoBehaviour:
   platformSize: {x: 3, y: 2.5}
   interactionReach: 3.5
   readout: {fileID: 683786908}
+  bagInventory: {fileID: 0}
+  playerWallet: {fileID: 0}
+  itemPrices: []
 --- !u!4 &1671578672
 Transform:
   m_ObjectHideFlags: 0
@@ -446937,6 +447032,7 @@ GameObject:
   - component: {fileID: 2118653493}
   - component: {fileID: 2118653492}
   - component: {fileID: 2118653494}
+  - component: {fileID: 2118653495}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -447053,6 +447149,27 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &2118653495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2118653491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7789a10549ed53340bb5254493178a03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayAndNight
+  Sun: {fileID: 2118653492}
+  SkyboxMaterial: {fileID: 2100000, guid: cb879a436a7692845a0f2ed7883aa098, type: 2}
+  cycleDuration: 30
+  dayZenith: {r: 0.5, g: 0.9, b: 0.98, a: 1}
+  dayHorizon: {r: 0.5, g: 0.89, b: 1, a: 1}
+  dayIntensity: 1
+  nightZenith: {r: 0.01, g: 0.01, b: 0.07, a: 1}
+  nightHorizon: {r: 0.05, g: 0.05, b: 0.2, a: 1}
+  nightIntensity: 0.05
 --- !u!1001 &2119464801
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -454075,6 +454192,8 @@ GameObject:
   - component: {fileID: 7173314161610979320}
   - component: {fileID: 7728341811208196530}
   - component: {fileID: 7728341811208196531}
+  - component: {fileID: 7728341811208196533}
+  - component: {fileID: 7728341811208196532}
   m_Layer: 0
   m_Name: WobblyPlayer
   m_TagString: Untagged
@@ -457274,11 +457393,12 @@ Transform:
   m_GameObject: {fileID: 416669109414457023}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.03, y: 0.07, z: -0.72}
+  m_LocalPosition: {x: 16.4, y: 0.07, z: -4.99}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 37742880596178807}
+  - {fileID: 1029251425}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7728341811208196530
@@ -457312,6 +457432,36 @@ MonoBehaviour:
   maximumSize: 1.6
   holdDistance: 0.85
   throwSpeed: 9
+--- !u!114 &7728341811208196532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416669109414457023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6820ee64cf0c241b4603e66770ebbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunnyBagDrop
+  gunnyBagPrefab: {fileID: 805050925}
+  dropPoint: {fileID: 1029251425}
+  bagInventory: {fileID: 7728341811208196533}
+  dropForce: 2
+--- !u!114 &7728341811208196533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416669109414457023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3cf5cb18c26f0841a6eac74df3ee1d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BagInventory
+  maxWeight: 50
+  items: []
 --- !u!1 &7897070355947124017
 GameObject:
   m_ObjectHideFlags: 0
